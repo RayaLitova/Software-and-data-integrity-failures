@@ -1,0 +1,111 @@
+.hero {
+    padding: 48px 0 40px;
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    gap: 40px;
+    align-items: start;
+}
+.eyebrow {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 14px;
+}
+.hero h1 {
+    font-size: clamp(2rem, 5vw, 3.4rem);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    margin-bottom: 12px;
+}
+.hero .sub {
+    font-size: 1.15rem;
+    color: var(--muted);
+    max-width: 44ch;
+}
+.meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 20px;
+    margin-top: 20px;
+    font-size: 0.85rem;
+    color: var(--muted);
+}
+.meta span {
+    border-left: 2px solid var(--line);
+    padding-left: 10px;
+}
+.demo {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 20px;
+    min-width: 0;
+}
+.demo h3 {
+    font-size: 1rem;
+    margin-bottom: 4px;
+}
+.demo .hint {
+    font-size: 0.85rem;
+    color: var(--muted);
+    margin-bottom: 14px;
+}
+label {
+    display: block;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--muted);
+    margin: 12px 0 4px;
+}
+input[type="text"],
+textarea,
+select {
+    width: 100%;
+    background: var(--bg);
+    color: var(--fg);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 9px 11px;
+    font: inherit;
+    font-size: 0.95rem;
+}
+textarea {
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    resize: vertical;
+    min-height: 84px;
+}
+.hash {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    word-break: break-all;
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 10px 12px;
+    line-height: 1.6;
+    min-height: 3.4em;
+}
+.hash mark {
+    background: var(--bad-soft);
+    color: var(--bad);
+    border-radius: 2px;
+}
+.pill {
+    display: inline-block;
+    font-size: 0.8rem;
+    font-weight: 600;
+    padding: 3px 10px;
+    border-radius: 99px;
+    margin-top: 10px;
+}
+.pill.ok {
+    background: var(--accent-soft);
+    color: var(--accent);
+}
+.pill.bad {
+    background: var(--bad-soft);
+    color: var(--bad);
+}

@@ -1,0 +1,1521 @@
+<!doctype html>
+<html>
+    <head>
+        <meta charset="utf8" />
+        <meta
+            name="viewport"
+            content="width=device-width,initial-scale=1,viewport-fit=cover"
+        />
+        <style>
+            :root {
+                color-scheme: light;
+                box-sizing: border-box;
+                padding-top: env(safe-area-inset-top, 0px);
+                padding-bottom: env(safe-area-inset-bottom, 0px);
+            }
+            html {
+                scroll-padding-top: env(safe-area-inset-top, 0px);
+            }
+            body {
+                margin: 0;
+                padding: 0;
+                font:
+                    14px -apple-system,
+                    BlinkMacSystemFont,
+                    sans-serif;
+                background: #fff;
+                color: #000;
+            }
+            img {
+                max-width: 100%;
+            }
+            [hidden]:not([hidden="until-found" i]) {
+                display: none !important;
+            }
+        </style>
+    </head>
+    <body>
+        <title>Грешки в интегритета</title>
+        <meta name="claude:viewport-fit-sides" content="cover" />
+        <link
+            rel="stylesheet"
+            href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap"
+        />
+        <link rel="stylesheet" href="css/variables.css" />
+        <link rel="stylesheet" href="css/base.css" />
+        <link rel="stylesheet" href="css/hero.css" />
+        <link rel="stylesheet" href="css/layout.css" />
+        <link rel="stylesheet" href="css/chain.css" />
+        <link rel="stylesheet" href="css/filters.css" />
+        <link rel="stylesheet" href="css/incidents.css" />
+        <link rel="stylesheet" href="css/code.css" />
+        <link rel="stylesheet" href="css/content.css" />
+        <link rel="stylesheet" href="css/quiz.css" />
+        <link rel="stylesheet" href="css/refs.css" />
+        <link rel="stylesheet" href="css/responsive.css" />
+
+        <div class="wrap">
+            <header class="top">
+                <span class="brand">РЕФЕРАТ · УЕБ ТЕХНОЛОГИИ · 2026</span>
+                <button
+                    class="btn small"
+                    id="themeBtn"
+                    type="button"
+                    aria-label="Смяна на темата"
+                >
+                    Тема
+                </button>
+            </header>
+
+            <div class="hero">
+                <div>
+                    <p class="eyebrow">OWASP Top 10:2021 · A08</p>
+                    <h1>Software and Data Integrity Failures</h1>
+                    <p class="sub">
+                        Грешки от интеграция на софтуер и интегритет на данните:
+                        как системите приемат код и данни за автентични, без да
+                        го проверяват, и как се предотвратява това.
+                    </p>
+                    <div class="meta">
+                        <span>10 съпоставени CWE</span>
+                        <span>1 152 CVE в данните на OWASP</span>
+                        <span>3 реални инцидента</span>
+                        <span>21 англоезични източника</span>
+                    </div>
+                </div>
+                <div class="demo" id="heroDemo">
+                    <h3>Опитайте: един символ променя всичко</h3>
+                    <p class="hint">
+                        Контролната сума SHA-256 на „оригинала“ е фиксирана.
+                        Редактирайте текста и вижте колко знака от сумата се
+                        променят.
+                    </p>
+                    <label for="heroIn">Съобщение</label>
+                    <input type="text" id="heroIn" value="Актуализация v1.0" />
+                    <label>Оригинален SHA-256</label>
+                    <div class="hash" id="heroRef" aria-live="off"></div>
+                    <label>SHA-256 на вашия текст</label>
+                    <div class="hash" id="heroNow" aria-live="polite"></div>
+                    <span class="pill ok" id="heroPill">Съвпада</span>
+                </div>
+            </div>
+
+            <div class="page">
+                <nav class="rail" aria-label="Съдържание">
+                    <ol>
+                        <li><a href="#intro">Увод</a></li>
+                        <li><a href="#a08">1 · Категорията A08</a></li>
+                        <li><a href="#classes">2 · Класове уязвимости</a></li>
+                        <li><a href="#incidents">3 · Инциденти</a></li>
+                        <li><a href="#code">4 · Код и лаборатория</a></li>
+                        <li><a href="#protection">5 · Защита</a></li>
+                        <li><a href="#testing">6 · Тест и откриване</a></li>
+                        <li><a href="#conclusion">Заключение</a></li>
+                        <li><a href="#references">Литература</a></li>
+                    </ol>
+                </nav>
+
+                <main>
+                    <section id="intro">
+                        <h2>Увод</h2>
+                        <p class="lead">
+                            Съвременните приложения рядко се пишат изцяло от
+                            нула. Те са сглобени от библиотеки с отворен код,
+                            плъгини, контейнерни образи, скриптове за изграждане
+                            и автоматични актуализации.
+                        </p>
+                        <p>
+                            Всяка от тези връзки носи мълчаливо доверие: че
+                            полученият код или данни са точно това, което
+                            доставчикът е публикувал. Когато това доверие не се
+                            проверява, възникват
+                            <strong
+                                >грешки в интегритета на софтуера и
+                                данните</strong
+                            >. OWASP въвежда категорията като A08 в Top 10:2021
+                            и я описва като нова за годината група, която
+                            обхваща предположения за софтуерни обновявания,
+                            критични данни и CI/CD конвейери без проверка на
+                            интегритета [1].
+                        </p>
+                        <p>
+                            Нападателите все по-често атакуват не самото
+                            приложение, а веригата, по която то се доставя.
+                            Компрометираният процес на изграждане на SolarWinds
+                            Orion [4][5], подменените скриптове на Codecov [9] и
+                            злонамереният пакет в event-stream [11] показват как
+                            един пропуск в проверката на произхода засяга хиляди
+                            организации.
+                        </p>
+                        <p>
+                            Целта на реферата е да обясни какво представляват
+                            тези грешки, да анализира реални инциденти и да
+                            покаже мерки за защита и откриване, подкрепени с
+                            код, който можете да изпробвате в лабораторията в
+                            раздел 4. Всички източници са на английски и са
+                            цитирани с номер в квадратни скоби; номерът води до
+                            пълния запис в литературата.
+                        </p>
+                    </section>
+
+                    <section id="a08">
+                        <h2>1 · Същност на категорията A08:2021</h2>
+                        <h3>Четирите проявления</h3>
+                        <p>
+                            Грешките в интегритета възникват, когато код или
+                            инфраструктура не са защитени срещу неоторизирана
+                            промяна на това, което се изпълнява или обработва
+                            [1]. OWASP обособява четири типични проявления:
+                        </p>
+                        <div class="grid">
+                            <div class="card">
+                                <span class="tag">ЗАВИСИМОСТИ</span>
+                                <h4>Недоверени източници</h4>
+                                <p>
+                                    Плъгини, библиотеки и модули от недоверени
+                                    хранилища или CDN.
+                                </p>
+                            </div>
+                            <div class="card">
+                                <span class="tag">CI/CD</span>
+                                <h4>Небезопасен конвейер</h4>
+                                <p>
+                                    Позволява неоторизиран достъп или вмъкване
+                                    на зловреден код.
+                                </p>
+                            </div>
+                            <div class="card">
+                                <span class="tag">ОБНОВЯВАНИЯ</span>
+                                <h4>Автоматично обновяване без проверка</h4>
+                                <p>
+                                    Нападател може да разпространи собствена
+                                    „актуализация“ към всички инсталации.
+                                </p>
+                            </div>
+                            <div class="card">
+                                <span class="tag">ДАННИ</span>
+                                <h4>Небезопасна десериализация</h4>
+                                <p>
+                                    Сериализирана структура, която нападателят
+                                    вижда и може да променя.
+                                </p>
+                            </div>
+                        </div>
+
+                        <h3>Показатели на OWASP</h3>
+                        <div class="tablewrap">
+                            <table>
+                                <caption class="caption">
+                                    Таблица 1. Показатели за категория A08 [1]
+                                </caption>
+                                <thead>
+                                    <tr>
+                                        <th>Показател</th>
+                                        <th>Стойност</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>Съпоставени CWE</td>
+                                        <td class="num">10</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Максимален процент на срещане</td>
+                                        <td class="num">16,67%</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Среден процент на срещане</td>
+                                        <td class="num">2,05%</td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            Средна претеглена експлоатируемост
+                                        </td>
+                                        <td class="num">6,94</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Средно претеглено въздействие</td>
+                                        <td class="num">7,94</td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            Максимално покритие на тестовете
+                                        </td>
+                                        <td class="num">75,04%</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Средно покритие на тестовете</td>
+                                        <td class="num">45,35%</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Общ брой срещания</td>
+                                        <td class="num">47 972</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Общ брой CVE</td>
+                                        <td class="num">1 152</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <h3>Връзка със CWE</h3>
+                        <p>
+                            CWE е каталог на типове слабости в софтуера.
+                            Категорията е записана под номер 1354, но MITRE
+                            изрично отбелязва, че този идентификатор не бива да
+                            се използва за конкретни уязвимости [3].
+                            Най-известна е CWE-502: десериализират се недоверени
+                            данни, без да е гарантирано, че обектите са валидни
+                            [2].
+                        </p>
+                        <label for="cweFilter">Филтър по CWE</label>
+                        <input
+                            type="text"
+                            id="cweFilter"
+                            placeholder="напр. 502, cookie, integrity"
+                        />
+                        <div class="tablewrap">
+                            <table id="cweTable">
+                                <thead>
+                                    <tr>
+                                        <th>CWE</th>
+                                        <th>Название</th>
+                                        <th>Накратко</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td class="id">CWE-345</td>
+                                        <td>
+                                            Insufficient Verification of Data
+                                            Authenticity
+                                        </td>
+                                        <td>
+                                            данните се приемат без проверка на
+                                            произхода им
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td class="id">CWE-353</td>
+                                        <td>
+                                            Missing Support for Integrity Check
+                                        </td>
+                                        <td>
+                                            липсва механизъм (хеш, подпис) за
+                                            проверка на интегритета
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td class="id">CWE-426</td>
+                                        <td>Untrusted Search Path</td>
+                                        <td>
+                                            търсят се ресурси в пътища,
+                                            контролирани от нападател
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td class="id">CWE-494</td>
+                                        <td>
+                                            Download of Code Without Integrity
+                                            Check
+                                        </td>
+                                        <td>
+                                            изтегля се и се изпълнява код без
+                                            проверка
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td class="id">CWE-502</td>
+                                        <td>
+                                            Deserialization of Untrusted Data
+                                        </td>
+                                        <td>
+                                            десериализират се недоверени данни
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td class="id">CWE-565</td>
+                                        <td>
+                                            Reliance on Cookies without
+                                            Validation and Integrity Checking
+                                        </td>
+                                        <td>
+                                            разчита се на cookie без валидиране
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td class="id">CWE-784</td>
+                                        <td>
+                                            Reliance on Cookies without
+                                            Validation and Integrity Checking in
+                                            a Security Decision
+                                        </td>
+                                        <td>
+                                            същото, при решение за сигурност
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td class="id">CWE-829</td>
+                                        <td>
+                                            Inclusion of Functionality from
+                                            Untrusted Control Sphere
+                                        </td>
+                                        <td>
+                                            включва се функционалност от
+                                            недоверена среда
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td class="id">CWE-830</td>
+                                        <td>
+                                            Inclusion of Web Functionality from
+                                            an Untrusted Source
+                                        </td>
+                                        <td>
+                                            включва се уеб ресурс (напр. скрипт)
+                                            от недоверен източник
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td class="id">CWE-915</td>
+                                        <td>
+                                            Improperly Controlled Modification
+                                            of Dynamically-Determined Object
+                                            Attributes
+                                        </td>
+                                        <td>
+                                            неконтролирана промяна на атрибути
+                                            на обекти
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <p class="caption" id="cweEmpty" hidden>
+                            Няма съвпадение.
+                        </p>
+                        <p class="caption">
+                            Таблица 2. Слабости от CWE, съпоставени с A08:2021
+                            [1]
+                        </p>
+
+                        <h3>Три сценария на OWASP [1]</h3>
+                        <div class="grid">
+                            <div class="card">
+                                <h4>Обновяване без подпис</h4>
+                                <p>
+                                    Домашни рутери, приемници и фърмуер на
+                                    устройства често не проверяват подписа на
+                                    актуализациите, а поправката е само нова
+                                    версия.
+                                </p>
+                            </div>
+                            <div class="card">
+                                <h4>SolarWinds</h4>
+                                <p>
+                                    Процесите на компанията са заобиколени и
+                                    месеци наред е разпространявана целенасочена
+                                    зловредна актуализация към над 18 000
+                                    организации, около 100 от които са реално
+                                    засегнати.
+                                </p>
+                            </div>
+                            <div class="card">
+                                <h4>Небезопасна десериализация</h4>
+                                <p>
+                                    React приложение предава сериализираното
+                                    състояние при всяка заявка към Spring Boot.
+                                    Нападателят забелязва подписа „rO0“ (Java в
+                                    base64) и получава отдалечено изпълнение на
+                                    код.
+                                </p>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section id="classes">
+                        <h2>2 · Основни класове уязвимости</h2>
+                        <p>
+                            Фигура 1 показва пътя на един продукт от кода до
+                            системата на клиента. Изберете червена точка, за да
+                            видите класа уязвимост.
+                        </p>
+                        <figure>
+                            <ol
+                                class="chain"
+                                aria-label="Верига за доставка на софтуер"
+                            >
+                                <li>
+                                    <div class="node">Код на разработчика</div>
+                                </li>
+                                <li>
+                                    <div class="node">Зависимости и CDN</div>
+                                    <button
+                                        class="threat"
+                                        type="button"
+                                        data-k="dep"
+                                        aria-pressed="false"
+                                    >
+                                        <b>2.1</b>Подменена зависимост
+                                    </button>
+                                </li>
+                                <li>
+                                    <div class="node">Изграждане и CI/CD</div>
+                                    <button
+                                        class="threat"
+                                        type="button"
+                                        data-k="ci"
+                                        aria-pressed="false"
+                                    >
+                                        <b>2.3</b>Подменен конвейер
+                                    </button>
+                                </li>
+                                <li>
+                                    <div class="node">
+                                        Артефакт и обновяване
+                                    </div>
+                                    <button
+                                        class="threat"
+                                        type="button"
+                                        data-k="upd"
+                                        aria-pressed="false"
+                                    >
+                                        <b>2.4</b>Обновяване без подпис
+                                    </button>
+                                </li>
+                                <li>
+                                    <div class="node">Система на клиента</div>
+                                    <button
+                                        class="threat"
+                                        type="button"
+                                        data-k="des"
+                                        aria-pressed="false"
+                                    >
+                                        <b>2.2</b>Небезопасна десериализация
+                                    </button>
+                                </li>
+                            </ol>
+                            <figcaption>
+                                Фигура 1. Веригата за доставка на софтуер и
+                                точките, в които интегритетът може да бъде
+                                нарушен (схема на автора, изготвена по
+                                описанието в [1]).
+                            </figcaption>
+                        </figure>
+                        <div
+                            class="panel"
+                            id="chainPanel"
+                            aria-live="polite"
+                        ></div>
+                    </section>
+
+                    <section id="incidents">
+                        <h2>3 · Реални инциденти</h2>
+                        <p>
+                            Три случая показват различни точки по веригата за
+                            доставка. Филтрирайте по точка на атаката.
+                        </p>
+                        <div
+                            class="chips"
+                            role="group"
+                            aria-label="Филтър по точка на атаката"
+                        >
+                            <button
+                                class="chip"
+                                type="button"
+                                data-f="all"
+                                aria-pressed="true"
+                            >
+                                Всички
+                            </button>
+                            <button
+                                class="chip"
+                                type="button"
+                                data-f="dep"
+                                aria-pressed="false"
+                            >
+                                Зависимост
+                            </button>
+                            <button
+                                class="chip"
+                                type="button"
+                                data-f="build"
+                                aria-pressed="false"
+                            >
+                                Среда за изграждане
+                            </button>
+                            <button
+                                class="chip"
+                                type="button"
+                                data-f="ci"
+                                aria-pressed="false"
+                            >
+                                Скрипт в CI
+                            </button>
+                        </div>
+                        <div class="incidents">
+                            <article class="inc" data-t="dep">
+                                <div class="when"><b>2018</b>сеп. – ноем.</div>
+                                <div>
+                                    <p class="vec">
+                                        ЗАВИСИМОСТ НА ПОПУЛЯРЕН ПАКЕТ
+                                    </p>
+                                    <h3>event-stream / flatmap-stream (npm)</h3>
+                                    <p>
+                                        Нов „поддържащ“ добавя злонамерения
+                                        flatmap-stream като зависимост на
+                                        популярна библиотека. Кодът е насочен
+                                        към криптовалутни портфейли и действа
+                                        само в конкретна среда. Източници:
+                                        [11][12]
+                                    </p>
+                                    <ul>
+                                        <li>
+                                            На 9 септември 2018 г.
+                                            flatmap-stream 0.1.1 е добавен във
+                                            версия 3.3.6 на event-stream.
+                                        </li>
+                                        <li>
+                                            На 26 ноември 2018 г. екипът по
+                                            сигурност на npm получава сигнал и
+                                            премахва пакетите.
+                                        </li>
+                                        <li>
+                                            Безопасна версия: 3.3.4. Атаката
+                                            започва като социално инженерство.
+                                        </li>
+                                    </ul>
+                                </div>
+                            </article>
+                            <article class="inc" data-t="build">
+                                <div class="when">
+                                    <b>2019 – 2020</b>откр. 13.12.2020
+                                </div>
+                                <div>
+                                    <p class="vec">
+                                        СРЕДА ЗА ИЗГРАЖДАНЕ НА ПРОИЗВОДИТЕЛЯ
+                                    </p>
+                                    <h3>SolarWinds Orion</h3>
+                                    <p>
+                                        Троянизирани актуализации на платформата
+                                        за мониторинг, разпространени към
+                                        клиентите. Източници: [1][4][5][6][7][8]
+                                    </p>
+                                    <ul>
+                                        <li>
+                                            Достъп до инфраструктурата за
+                                            разработка вероятно още от януари
+                                            2019 г. [6].
+                                        </li>
+                                        <li>
+                                            20 февруари 2020 г.: кодът SUNBURST
+                                            е вмъкнат в Orion; 26 март 2020 г.:
+                                            започва разпращане на актуализации
+                                            [8].
+                                        </li>
+                                        <li>
+                                            CISA описва подмяна на библиотеката
+                                            solarwinds.orion.core.businesslayer.dll
+                                            [4].
+                                        </li>
+                                        <li>
+                                            Засегнати версии: 2019.4 HF 5,
+                                            2020.2 и 2020.2 HF 1 [7].
+                                        </li>
+                                        <li>
+                                            Над 18 000 организации получават
+                                            актуализацията, около 100 са реално
+                                            засегнати [1]; девет федерални
+                                            агенции и около 100 частни компании
+                                            обявяват последващи компрометирания
+                                            [6].
+                                        </li>
+                                    </ul>
+                                </div>
+                            </article>
+                            <article class="inc" data-t="ci">
+                                <div class="when"><b>2021</b>31.01 – 01.04</div>
+                                <div>
+                                    <p class="vec">
+                                        СКРИПТ, ИЗТЕГЛЯН В CI КОНВЕЙЕРИТЕ
+                                    </p>
+                                    <h3>Codecov Bash Uploader</h3>
+                                    <p>
+                                        Скриптът изнася променливите на средата
+                                        и тайни от CI. Източници: [9][10]
+                                    </p>
+                                    <ul>
+                                        <li>
+                                            Причина: грешка при създаването на
+                                            Docker образ позволява извличане на
+                                            ключ за Google Cloud Storage.
+                                        </li>
+                                        <li>
+                                            На 1 април 2021 г. клиент забелязва
+                                            разминаване между SHA256 на скрипта
+                                            на GitHub и собствено изчисления.
+                                        </li>
+                                        <li>
+                                            Засегнати са и интеграциите за
+                                            GitHub Actions, CircleCI Orb и
+                                            Bitrise.
+                                        </li>
+                                        <li>
+                                            Мерки: нов подписан инструмент с
+                                            проверим хеш, мониторинг на
+                                            промените, по-добра документация.
+                                            Клиенти, сверявали контролната сума,
+                                            може да не са засегнати.
+                                        </li>
+                                    </ul>
+                                </div>
+                            </article>
+                        </div>
+                        <p class="caption">
+                            Таблица 3 от реферата, представена като карти.
+                            Урокът: подписът на крайния артефакт не гарантира
+                            нищо, ако самият процес на изграждане е
+                            компрометиран.
+                        </p>
+                    </section>
+
+                    <section id="code">
+                        <h2>4 · Примери с код и лаборатория</h2>
+                        <p>
+                            Фрагментите са написани за реферата и са изпълнени в
+                            лабораторна среда. По-долу са петте кода от
+                            реферата; под тях са три инструмента, които правят
+                            същото в браузъра ви с Web Crypto.
+                        </p>
+                        <div
+                            class="tabs"
+                            role="tablist"
+                            aria-label="Кодови примери"
+                        >
+                            <button
+                                class="tab"
+                                role="tab"
+                                id="t0"
+                                aria-controls="cp"
+                                aria-selected="true"
+                                data-i="0"
+                            >
+                                Код 1
+                            </button>
+                            <button
+                                class="tab"
+                                role="tab"
+                                id="t1"
+                                aria-controls="cp"
+                                aria-selected="false"
+                                data-i="1"
+                            >
+                                Код 2
+                            </button>
+                            <button
+                                class="tab"
+                                role="tab"
+                                id="t2"
+                                aria-controls="cp"
+                                aria-selected="false"
+                                data-i="2"
+                            >
+                                Код 3
+                            </button>
+                            <button
+                                class="tab"
+                                role="tab"
+                                id="t3"
+                                aria-controls="cp"
+                                aria-selected="false"
+                                data-i="3"
+                            >
+                                Код 4
+                            </button>
+                            <button
+                                class="tab"
+                                role="tab"
+                                id="t4"
+                                aria-controls="cp"
+                                aria-selected="false"
+                                data-i="4"
+                            >
+                                Код 5
+                            </button>
+                        </div>
+                        <div
+                            class="codebox"
+                            id="cp"
+                            role="tabpanel"
+                            aria-labelledby="t0"
+                        >
+                            <button
+                                class="btn small"
+                                type="button"
+                                id="copyBtn"
+                            >
+                                Копирай
+                            </button>
+                            <div class="cap" id="codeCap"></div>
+                            <pre><code id="codeOut"></code></pre>
+                        </div>
+                        <p class="caption" id="codeNote"></p>
+
+                        <div class="lab" id="labSri">
+                            <h3>Лаборатория А · Subresource Integrity</h3>
+                            <p class="hint">
+                                Браузърът сравнява хеша в атрибута integrity с
+                                изтегления файл и отказва изпълнение при
+                                несъвпадение [15].
+                            </p>
+                            <div class="two">
+                                <div>
+                                    <label for="sriText"
+                                        >Съдържание на файла</label
+                                    ><textarea id="sriText">
+console.log("hello");</textarea>
+                                </div>
+                                <div>
+                                    <label for="sriAlg">Алгоритъм</label>
+                                    <select id="sriAlg">
+                                        <option value="SHA-384" selected>
+                                            sha384
+                                        </option>
+                                        <option value="SHA-256">sha256</option>
+                                        <option value="SHA-512">sha512</option>
+                                    </select>
+                                    <label>Атрибут integrity</label>
+                                    <div class="out" id="sriOut"></div>
+                                </div>
+                            </div>
+                            <label>Готов елемент</label>
+                            <div class="out" id="sriTag"></div>
+                            <div class="row">
+                                <button
+                                    class="btn small"
+                                    type="button"
+                                    id="sriCopy"
+                                >
+                                    Копирай елемента
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="lab" id="labHmac">
+                            <h3>Лаборатория Б · JSON + HMAC вместо pickle</h3>
+                            <p class="hint">
+                                Същата логика като Код 2: подписът се проверява
+                                преди данните да се разчетат [2][13][14].
+                                Променете един символ в маркера и проверете.
+                            </p>
+                            <div class="two">
+                                <div>
+                                    <label for="hState">Състояние (JSON)</label
+                                    ><textarea id="hState">
+{"user":"ana","cart":[1,2]}</textarea>
+                                </div>
+                                <div>
+                                    <label for="hKey"
+                                        >Таен ключ (само демонстрация)</label
+                                    ><input
+                                        type="text"
+                                        id="hKey"
+                                        value="replace-with-a-long-random-key-from-a-secret-store"
+                                    />
+                                </div>
+                            </div>
+                            <div class="row">
+                                <button
+                                    class="btn primary small"
+                                    type="button"
+                                    id="hSign"
+                                >
+                                    1 · Подпиши</button
+                                ><button
+                                    class="btn small"
+                                    type="button"
+                                    id="hTamper"
+                                >
+                                    2 · Подмени един символ</button
+                                ><button
+                                    class="btn small"
+                                    type="button"
+                                    id="hVerify"
+                                >
+                                    3 · Провери
+                                </button>
+                            </div>
+                            <label for="hToken">Маркер (тяло.етикет)</label
+                            ><textarea
+                                id="hToken"
+                                spellcheck="false"
+                            ></textarea>
+                            <div id="hRes" aria-live="polite"></div>
+                        </div>
+
+                        <div class="lab" id="labGate">
+                            <h3>
+                                Лаборатория В · Контролна сума преди изпълнение
+                            </h3>
+                            <p class="hint">
+                                Случаят Codecov: клиентът сравнява SHA-256 на
+                                изтегления скрипт с публикуваната сума [9].
+                                Сумата трябва да идва от отделен доверен канал.
+                            </p>
+                            <div class="two">
+                                <div>
+                                    <label for="gOrig"
+                                        >Скрипт, публикуван от доставчика</label
+                                    ><textarea id="gOrig">
+#!/bin/bash
+echo "uploading coverage report"</textarea>
+                                    <label>Публикувана SHA-256</label>
+                                    <div class="out" id="gExp"></div>
+                                </div>
+                                <div>
+                                    <label for="gDl">Изтеглен скрипт</label
+                                    ><textarea id="gDl"></textarea>
+                                    <div class="row">
+                                        <button
+                                            class="btn small"
+                                            type="button"
+                                            id="gSame"
+                                        >
+                                            Изтегли оригинала</button
+                                        ><button
+                                            class="btn small"
+                                            type="button"
+                                            id="gBad"
+                                        >
+                                            Изтегли подправен
+                                        </button>
+                                    </div>
+                                    <div id="gRes" aria-live="polite"></div>
+                                </div>
+                            </div>
+                            <p class="caption">
+                                Ограничение: сума, публикувана на същия сървър
+                                като файла, не помага срещу нападател, който
+                                контролира сървъра [9][10]. Затова се препоръчва
+                                подпис.
+                            </p>
+                        </div>
+                    </section>
+
+                    <section id="protection">
+                        <h2>5 · Защита и добри практики</h2>
+                        <p>
+                            Една мярка не е достатъчна: интегритетът се
+                            проверява на всяка стъпка от пътя на артефакта.
+                            Изберете клас уязвимост, за да видите основните му
+                            мерки.
+                        </p>
+                        <div
+                            class="chips"
+                            role="group"
+                            aria-label="Клас уязвимост"
+                        >
+                            <button
+                                class="chip"
+                                type="button"
+                                data-m="all"
+                                aria-pressed="true"
+                            >
+                                Всички
+                            </button>
+                            <button
+                                class="chip"
+                                type="button"
+                                data-m="dep"
+                                aria-pressed="false"
+                            >
+                                Зависимости
+                            </button>
+                            <button
+                                class="chip"
+                                type="button"
+                                data-m="des"
+                                aria-pressed="false"
+                            >
+                                Десериализация
+                            </button>
+                            <button
+                                class="chip"
+                                type="button"
+                                data-m="ci"
+                                aria-pressed="false"
+                            >
+                                CI/CD
+                            </button>
+                            <button
+                                class="chip"
+                                type="button"
+                                data-m="upd"
+                                aria-pressed="false"
+                            >
+                                Обновявания
+                            </button>
+                            <button
+                                class="chip"
+                                type="button"
+                                data-m="sbom"
+                                aria-pressed="false"
+                            >
+                                Видимост
+                            </button>
+                        </div>
+                        <div class="tablewrap">
+                            <table id="matrix">
+                                <thead>
+                                    <tr>
+                                        <th>Клас уязвимост</th>
+                                        <th>Основни мерки</th>
+                                        <th>Източници</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr data-c="dep">
+                                        <td>
+                                            Недоверени зависимости и външни
+                                            ресурси
+                                        </td>
+                                        <td>
+                                            заключени версии и
+                                            <code>npm ci</code>, доверени
+                                            хранилища, SRI, анализ на
+                                            зависимостите
+                                        </td>
+                                        <td>[1][15][20]</td>
+                                    </tr>
+                                    <tr data-c="des">
+                                        <td>Небезопасна десериализация</td>
+                                        <td>
+                                            прости формати (JSON), HMAC или
+                                            подпис, ограничаване на допустимите
+                                            типове
+                                        </td>
+                                        <td>[2][13][14]</td>
+                                    </tr>
+                                    <tr data-c="ci">
+                                        <td>Незащитен CI/CD</td>
+                                        <td>
+                                            преглед на промени, разделяне на
+                                            права, закачане на версии на
+                                            действията, платформа по SLSA
+                                        </td>
+                                        <td>[1][16][21]</td>
+                                    </tr>
+                                    <tr data-c="upd">
+                                        <td>Обновявания без проверка</td>
+                                        <td>
+                                            цифрови подписи, проверка на подписа
+                                            от клиента, прозрачен журнал
+                                        </td>
+                                        <td>[1][17]</td>
+                                    </tr>
+                                    <tr data-c="sbom">
+                                        <td>Липса на видимост за състава</td>
+                                        <td>
+                                            SBOM и сканиране за известни
+                                            уязвимости
+                                        </td>
+                                        <td>[1][18][19]</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <p class="caption">
+                            Таблица 4. Съпоставка на класове уязвимости и мерки.
+                        </p>
+
+                        <details open>
+                            <summary>5.1 · Контрол върху зависимостите</summary>
+                            <div class="body">
+                                <p>
+                                    OWASP препоръчва доверени хранилища, при
+                                    по-висок риск вътрешно проверено хранилище,
+                                    и инструмент като OWASP Dependency-Check или
+                                    CycloneDX [1]. Командата
+                                    <code>npm ci</code> изисква
+                                    <code>package-lock.json</code>, не го
+                                    променя и спира с грешка при несъответствие
+                                    с <code>package.json</code> [20]. Опцията
+                                    <code>ignore-scripts</code> не позволява
+                                    изпълнение на скриптове на пакетите при
+                                    инсталиране [20].
+                                </p>
+                            </div>
+                        </details>
+                        <details>
+                            <summary>5.2 · Цифрови подписи и Sigstore</summary>
+                            <div class="body">
+                                <p>
+                                    Sigstore подписва на основата на
+                                    идентичност: Cosign създава ключова двойка,
+                                    удостоверителният орган Fulcio издава
+                                    сертификат, свързан с идентичността на
+                                    подписващия, а частният ключ се изхвърля
+                                    след еднократна употреба. Събитието се
+                                    записва в прозрачния журнал Rekor [17].
+                                    Краткотрайните данни за подпис нямат
+                                    стойност за нападател, ако бъдат откраднати.
+                                </p>
+                            </div>
+                        </details>
+                        <details>
+                            <summary>5.3 · Опис на компонентите (SBOM)</summary>
+                            <div class="body">
+                                <p>
+                                    SBOM е вложен опис на съставките на софтуера
+                                    [19] и помага по-бързо да се установи кои
+                                    продукти са засегнати от нова уязвимост
+                                    [18]. През 2025 г. CISA, NSA и международни
+                                    партньори публикуват „A Shared Vision of
+                                    SBOM for Cybersecurity“ [18], а на 29 юли
+                                    2026 г. CISA публикува актуализирани
+                                    минимални елементи, които заместват тези на
+                                    NTIA от 2021 г. [19].
+                                </p>
+                            </div>
+                        </details>
+                        <details>
+                            <summary>5.4 · SLSA</summary>
+                            <div class="body">
+                                <p>
+                                    SLSA е спецификация за поетапно подобряване
+                                    на сигурността на веригата за доставка,
+                                    изградена по индустриален консенсус. Версия
+                                    1.1 определя нива и формати за атестации,
+                                    включително произход на изграждането. Всяко
+                                    звено има собствено ниво, което не се
+                                    предава транзитивно [16]. Това е слоят,
+                                    който липсваше при SolarWinds: подписът на
+                                    крайния артефакт е недостатъчен, ако
+                                    средата, която го произвежда, е
+                                    компрометирана.
+                                </p>
+                            </div>
+                        </details>
+                        <details>
+                            <summary>5.5 · Защита на CI/CD конвейера</summary>
+                            <div class="body">
+                                <p>
+                                    OWASP изисква преглед на промените в код и
+                                    конфигурация и разделяне и контрол на
+                                    достъпа в конвейера [1]. За GitHub Actions
+                                    се препоръчва закачане на външните действия
+                                    към пълния SHA на къмита вместо към подвижен
+                                    таг [21]. Правата на
+                                    <code>GITHUB_TOKEN</code> се ограничават до
+                                    необходимото (вж. Код 5).
+                                </p>
+                            </div>
+                        </details>
+                    </section>
+
+                    <section id="testing">
+                        <h2>6 · Тестване и откриване</h2>
+                        <ul class="plain">
+                            <li>
+                                <strong>Анализ на състава (SCA).</strong> OWASP
+                                Dependency-Check и CycloneDX търсят известни
+                                уязвимости [1]; в npm командата
+                                <code>npm audit</code> показва уязвима
+                                зависимост, както при event-stream [11].
+                            </li>
+                            <li>
+                                <strong
+                                    >Сравняване на хешове и мониторинг.</strong
+                                >
+                                Разминаване в SHA256 разкрива Codecov [9]; след
+                                инцидента промените в скрипта предизвикват
+                                известяване [10].
+                            </li>
+                            <li>
+                                <strong>Преглед на промените.</strong> Процес за
+                                преглед на код и конфигурация намалява шанса
+                                зловреден код да попадне в конвейера [1].
+                            </li>
+                            <li>
+                                <strong>Проверка на произход и подписи.</strong>
+                                При SLSA се проверяват атестации за произход
+                                [16], при Sigstore подписът и записът в журнала
+                                [17].
+                            </li>
+                            <li>
+                                <strong>Тестове за десериализация.</strong>
+                                Подписът „rO0“ в трафика подсказва Java
+                                сериализирани обекти [1]; в кода се търсят
+                                опасни извиквания като
+                                <code>unserialize()</code> в PHP [13].
+                            </li>
+                        </ul>
+
+                        <h3>Тестови въпроси</h3>
+                        <form id="quiz" novalidate></form>
+                        <div class="row">
+                            <button
+                                class="btn primary"
+                                type="button"
+                                id="quizCheck"
+                            >
+                                Провери отговорите</button
+                            ><button class="btn" type="button" id="quizReset">
+                                Изчисти
+                            </button>
+                        </div>
+                        <div
+                            class="score"
+                            id="quizScore"
+                            aria-live="polite"
+                        ></div>
+                    </section>
+
+                    <section id="conclusion">
+                        <h2>Заключение</h2>
+                        <p>
+                            Грешките в интегритета имат обща първопричина:
+                            системата приема, че код, актуализация или данни са
+                            автентични, без да го проверява. Инцидентите
+                            event-stream, SolarWinds и Codecov засягат различни
+                            звена, но във всеки липсва или е заобиколена
+                            проверката на произхода и неизменността на артефакта
+                            [6][9][11].
+                        </p>
+                        <p>
+                            Практическите изводи: фиксиране и проверка на
+                            зависимостите; подписване и проверка на артефактите
+                            и обновяванията; защита на платформата за
+                            изграждане; десериализация само на прости формати
+                            със защита на целостта; поддържане на SBOM
+                            [1][13][14][16][17][19][20][21]. След като
+                            SolarWinds показа, че дори зрели организации могат
+                            да бъдат компрометирани [1], проверката на
+                            интегритета е изискване към всеки етап от жизнения
+                            цикъл на софтуера.
+                        </p>
+                    </section>
+
+                    <section id="references">
+                        <h2>Използвана литература</h2>
+                        <p class="caption">
+                            Всички източници са на английски език и са посетени
+                            на 2026-12-06.
+                        </p>
+                        <div id="refs">
+                            <div class="ref" id="ref-1">
+                                <span class="n">[1]</span
+                                ><span
+                                    >OWASP Top 10 Team, "A08:2021 – Software and
+                                    Data Integrity Failures", OWASP Top 10:2021,
+                                    публикувано 2021-09-24,
+                                    <a
+                                        href="https://top10.owasp.org/2021/A08_2021-Software_and_Data_Integrity_Failures/"
+                                        target="_blank"
+                                        rel="noopener"
+                                        >https://top10.owasp.org/2021/A08_2021-Software_and_Data_Integrity_Failures/</a
+                                    ></span
+                                >
+                            </div>
+                            <div class="ref" id="ref-2">
+                                <span class="n">[2]</span
+                                ><span
+                                    >MITRE, "CWE-502: Deserialization of
+                                    Untrusted Data", Common Weakness Enumeration
+                                    (версия 4.20), без посочена дата,
+                                    <a
+                                        href="https://cwe.mitre.org/data/definitions/502.html"
+                                        target="_blank"
+                                        rel="noopener"
+                                        >https://cwe.mitre.org/data/definitions/502.html</a
+                                    ></span
+                                >
+                            </div>
+                            <div class="ref" id="ref-3">
+                                <span class="n">[3]</span
+                                ><span
+                                    >MITRE, "CWE-1354: OWASP Top Ten 2021
+                                    Category A08:2021 - Software and Data
+                                    Integrity Failures", последна актуализация
+                                    на страницата 2026-04-30,
+                                    <a
+                                        href="https://cwe.mitre.org/data/definitions/1354.html"
+                                        target="_blank"
+                                        rel="noopener"
+                                        >https://cwe.mitre.org/data/definitions/1354.html</a
+                                    ></span
+                                >
+                            </div>
+                            <div class="ref" id="ref-4">
+                                <span class="n">[4]</span
+                                ><span
+                                    >CISA, "Advanced Persistent Threat
+                                    Compromise of Government Agencies, Critical
+                                    Infrastructure, and Private Sector
+                                    Organizations" (Alert AA20-352A), последна
+                                    актуализация 2021-01-06,
+                                    <a
+                                        href="https://us-cert.cisa.gov/ncas/alerts/aa20-352a"
+                                        target="_blank"
+                                        rel="noopener"
+                                        >https://us-cert.cisa.gov/ncas/alerts/aa20-352a</a
+                                    ></span
+                                >
+                            </div>
+                            <div class="ref" id="ref-5">
+                                <span class="n">[5]</span
+                                ><span
+                                    >FireEye (Mandiant), "Highly Evasive
+                                    Attacker Leverages SolarWinds Supply Chain
+                                    to Compromise Multiple Global Victims With
+                                    SUNBURST Backdoor", публикувано 2020-12-13,
+                                    <a
+                                        href="https://cloud.google.com/blog/topics/threat-intelligence/evasive-attacker-leverages-solarwinds-supply-chain-compromises-with-sunburst-backdoor"
+                                        target="_blank"
+                                        rel="noopener"
+                                        >https://cloud.google.com/blog/topics/threat-intelligence/evasive-attacker-leverages-solarwinds-supply-chain-compromises-with-sunburst-backdoor</a
+                                    ></span
+                                >
+                            </div>
+                            <div class="ref" id="ref-6">
+                                <span class="n">[6]</span
+                                ><span
+                                    >National Counterintelligence and Security
+                                    Center (NCSC), "SolarWinds Orion Software
+                                    Supply Chain Attack", информационен лист
+                                    (данни към юни 2021),
+                                    <a
+                                        href="https://www.dni.gov/files/NCSC/documents/SafeguardingOurFuture/SolarWinds%20Orion%20Software%20Supply%20Chain%20Attack.pdf"
+                                        target="_blank"
+                                        rel="noopener"
+                                        >https://www.dni.gov/files/NCSC/documents/SafeguardingOurFuture/SolarWinds%20Orion%20Software%20Supply%20Chain%20Attack.pdf</a
+                                    ></span
+                                >
+                            </div>
+                            <div class="ref" id="ref-7">
+                                <span class="n">[7]</span
+                                ><span
+                                    >SolarWinds, "SolarWinds Security Advisory
+                                    RE: CERT Emergency Directive", актуално към
+                                    2021-04-06,
+                                    <a
+                                        href="https://www.solarwinds.com/certadvisory"
+                                        target="_blank"
+                                        rel="noopener"
+                                        >https://www.solarwinds.com/certadvisory</a
+                                    ></span
+                                >
+                            </div>
+                            <div class="ref" id="ref-8">
+                                <span class="n">[8]</span
+                                ><span
+                                    >TechTarget, "SolarWinds hack explained:
+                                    Everything you need to know" (автор не е
+                                    посочен във вече прегледания фрагмент), без
+                                    посочена дата,
+                                    <a
+                                        href="https://www.techtarget.com/whatis/feature/SolarWinds-hack-explained-Everything-you-need-to-know"
+                                        target="_blank"
+                                        rel="noopener"
+                                        >https://www.techtarget.com/whatis/feature/SolarWinds-hack-explained-Everything-you-need-to-know</a
+                                    ></span
+                                >
+                            </div>
+                            <div class="ref" id="ref-9">
+                                <span class="n">[9]</span
+                                ><span
+                                    >Jerrod Engelberg (CEO, Codecov), "Bash
+                                    Uploader Security Update", публикувано
+                                    2021-04-15,
+                                    <a
+                                        href="https://about.codecov.io/security-update/"
+                                        target="_blank"
+                                        rel="noopener"
+                                        >https://about.codecov.io/security-update/</a
+                                    ></span
+                                >
+                            </div>
+                            <div class="ref" id="ref-10">
+                                <span class="n">[10]</span
+                                ><span
+                                    >Codecov, "Post-Mortem / Root Cause Analysis
+                                    (April 2021)", април 2021,
+                                    <a
+                                        href="https://about.codecov.io/apr-2021-post-mortem/"
+                                        target="_blank"
+                                        rel="noopener"
+                                        >https://about.codecov.io/apr-2021-post-mortem/</a
+                                    ></span
+                                >
+                            </div>
+                            <div class="ref" id="ref-11">
+                                <span class="n">[11]</span
+                                ><span
+                                    >npm Security Team, "Details about the
+                                    event-stream incident", npm blog, ноември
+                                    2018,
+                                    <a
+                                        href="https://blog.npmjs.org/post/180565383195/details-about-the-event-stream-incident"
+                                        target="_blank"
+                                        rel="noopener"
+                                        >https://blog.npmjs.org/post/180565383195/details-about-the-event-stream-incident</a
+                                    ></span
+                                >
+                            </div>
+                            <div class="ref" id="ref-12">
+                                <span class="n">[12]</span
+                                ><span
+                                    >Buck Hodges, "Blocking malicious versions
+                                    of event-stream and flatmap-stream
+                                    packages", Azure DevOps Blog, публикувано
+                                    2018-11-28,
+                                    <a
+                                        href="https://devblogs.microsoft.com/devops/blocking-malicious-event-stream-and-flatmap-stream-packages/"
+                                        target="_blank"
+                                        rel="noopener"
+                                        >https://devblogs.microsoft.com/devops/blocking-malicious-event-stream-and-flatmap-stream-packages/</a
+                                    ></span
+                                >
+                            </div>
+                            <div class="ref" id="ref-13">
+                                <span class="n">[13]</span
+                                ><span
+                                    >OWASP Cheat Sheet Series, "Deserialization
+                                    Cheat Sheet", без посочена дата,
+                                    <a
+                                        href="https://cheatsheetseries.owasp.org/cheatsheets/Deserialization_Cheat_Sheet.html"
+                                        target="_blank"
+                                        rel="noopener"
+                                        >https://cheatsheetseries.owasp.org/cheatsheets/Deserialization_Cheat_Sheet.html</a
+                                    ></span
+                                >
+                            </div>
+                            <div class="ref" id="ref-14">
+                                <span class="n">[14]</span
+                                ><span
+                                    >Python Software Foundation, "pickle —
+                                    Python object serialization", Python 3
+                                    Documentation,
+                                    <a
+                                        href="https://docs.python.org/3/library/pickle.html"
+                                        target="_blank"
+                                        rel="noopener"
+                                        >https://docs.python.org/3/library/pickle.html</a
+                                    ></span
+                                >
+                            </div>
+                            <div class="ref" id="ref-15">
+                                <span class="n">[15]</span
+                                ><span
+                                    >MDN Web Docs (Mozilla), "Subresource
+                                    Integrity",
+                                    <a
+                                        href="https://developer.mozilla.org/en-US/docs/Web/Security/Subresource_Integrity"
+                                        target="_blank"
+                                        rel="noopener"
+                                        >https://developer.mozilla.org/en-US/docs/Web/Security/Subresource_Integrity</a
+                                    ></span
+                                >
+                            </div>
+                            <div class="ref" id="ref-16">
+                                <span class="n">[16]</span
+                                ><span
+                                    >OpenSSF / SLSA project, "SLSA
+                                    specification, Version 1.1",
+                                    <a
+                                        href="https://slsa.dev/spec/v1"
+                                        target="_blank"
+                                        rel="noopener"
+                                        >https://slsa.dev/spec/v1</a
+                                    ></span
+                                >
+                            </div>
+                            <div class="ref" id="ref-17">
+                                <span class="n">[17]</span
+                                ><span
+                                    >Sigstore project, "Sigstore Overview" и
+                                    "Cosign signing overview",
+                                    <a
+                                        href="https://docs.sigstore.dev/"
+                                        target="_blank"
+                                        rel="noopener"
+                                        >https://docs.sigstore.dev/</a
+                                    ></span
+                                >
+                            </div>
+                            <div class="ref" id="ref-18">
+                                <span class="n">[18]</span
+                                ><span
+                                    >CISA, NSA и партньори, "A Shared Vision of
+                                    Software Bill of Materials (SBOM) for
+                                    Cybersecurity", публикувано септември 2025,
+                                    <a
+                                        href="https://www.cisa.gov/resources-tools/resources/shared-vision-software-bill-materials-sbom-cybersecurity"
+                                        target="_blank"
+                                        rel="noopener"
+                                        >https://www.cisa.gov/resources-tools/resources/shared-vision-software-bill-materials-sbom-cybersecurity</a
+                                    ></span
+                                >
+                            </div>
+                            <div class="ref" id="ref-19">
+                                <span class="n">[19]</span
+                                ><span
+                                    >CISA и партньори, "2026 Minimum Elements
+                                    for a Software Bill of Materials (SBOM)",
+                                    публикувано 2026-07-29,
+                                    <a
+                                        href="https://www.ic3.gov/CSA/2026/260729.pdf"
+                                        target="_blank"
+                                        rel="noopener"
+                                        >https://www.ic3.gov/CSA/2026/260729.pdf</a
+                                    ></span
+                                >
+                            </div>
+                            <div class="ref" id="ref-20">
+                                <span class="n">[20]</span
+                                ><span
+                                    >npm Docs, "npm ci",
+                                    <a
+                                        href="https://docs.npmjs.com/cli/v11/commands/npm-ci"
+                                        target="_blank"
+                                        rel="noopener"
+                                        >https://docs.npmjs.com/cli/v11/commands/npm-ci</a
+                                    ></span
+                                >
+                            </div>
+                            <div class="ref" id="ref-21">
+                                <span class="n">[21]</span
+                                ><span
+                                    >Apache Beam, "BEAM-11035" (задача, цитираща
+                                    GitHub Docs "Security hardening for GitHub
+                                    Actions"),
+                                    <a
+                                        href="https://issues.apache.org/jira/browse/BEAM-11035"
+                                        target="_blank"
+                                        rel="noopener"
+                                        >https://issues.apache.org/jira/browse/BEAM-11035</a
+                                    ></span
+                                >
+                            </div>
+                        </div>
+                    </section>
+                    <footer>
+                        Грешки от интеграция на софтуер и интегритет на данните.
+                    </footer>
+                </main>
+            </div>
+        </div>
+
+        <script src="javascript/utils.js"></script>
+        <script src="javascript/theme.js"></script>
+        <script src="javascript/citations.js"></script>
+        <script src="javascript/hero-demo.js"></script>
+        <script src="javascript/filters.js"></script>
+        <script src="javascript/chain-panel.js"></script>
+        <script src="javascript/code-tabs.js"></script>
+        <script src="javascript/labs.js"></script>
+        <script src="javascript/quiz.js"></script>
+        <script src="javascript/scroll-spy.js"></script>
+    </body>
+</html>

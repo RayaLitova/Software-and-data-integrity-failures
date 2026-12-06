@@ -1,0 +1,45 @@
+fieldset {
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--surface);
+    padding: 14px 18px;
+    margin: 0 0 14px;
+    min-width: 0;
+}
+legend {
+    font-weight: 600;
+    padding: 0 6px;
+}
+.opt {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    padding: 5px 0;
+    cursor: pointer;
+    font-size: 0.95rem;
+    font-weight: 400;
+    color: inherit;
+    margin: 0;
+}
+.opt input {
+    margin-top: 0.35em;
+}
+.fb {
+    font-size: 0.88rem;
+    margin-top: 8px;
+    padding: 8px 12px;
+    border-radius: 8px;
+}
+.fb.ok {
+    background: var(--accent-soft);
+    color: var(--fg);
+}
+.fb.bad {
+    background: var(--bad-soft);
+    color: var(--fg);
+}
+.score {
+    font-family: var(--font-head);
+    font-size: 1.3rem;
+    margin: 12px 0;
+}

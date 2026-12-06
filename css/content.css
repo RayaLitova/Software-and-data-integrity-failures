@@ -1,0 +1,29 @@
+details {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 0;
+    margin: 10px 0;
+}
+summary {
+    cursor: pointer;
+    padding: 14px 18px;
+    font-weight: 600;
+    font-family: var(--font-head);
+}
+details .body {
+    padding: 0 18px 14px;
+    color: var(--muted);
+    font-size: 0.95rem;
+}
+details .body p {
+    max-width: none;
+}
+ul.plain {
+    padding-left: 1.1em;
+    margin: 0 0 1em;
+}
+ul.plain li {
+    margin-bottom: 0.5em;
+    max-width: 70ch;
+}

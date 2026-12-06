@@ -1,0 +1,70 @@
+.chain {
+    display: flex;
+    gap: 10px;
+    padding: 0;
+    margin: 16px 0 0;
+    list-style: none;
+}
+.chain li {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+.chain .node {
+    border: 1px solid var(--line);
+    background: var(--surface);
+    border-radius: 10px;
+    padding: 14px 10px;
+    text-align: center;
+    font-weight: 600;
+    font-size: 0.9rem;
+    position: relative;
+}
+.chain .node::after {
+    content: "→";
+    position: absolute;
+    right: -13px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--muted);
+    font-weight: 400;
+    z-index: 1;
+}
+.chain li:last-child .node::after {
+    content: none;
+}
+.chain button.threat {
+    border: 1px solid var(--bad);
+    background: var(--bad-soft);
+    color: var(--fg);
+    border-radius: 10px;
+    padding: 10px 8px;
+    cursor: pointer;
+    font-size: 0.82rem;
+    text-align: center;
+    line-height: 1.3;
+}
+.chain button.threat b {
+    display: block;
+    color: var(--bad);
+}
+.chain button.threat[aria-pressed="true"] {
+    outline: 2px solid var(--bad);
+    outline-offset: 2px;
+}
+.panel {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 18px 20px;
+    margin-top: 14px;
+    min-height: 120px;
+}
+.panel h3 {
+    margin: 0 0 8px;
+}
+.panel p:last-child {
+    margin-bottom: 0;
+}

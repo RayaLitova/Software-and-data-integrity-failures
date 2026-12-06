@@ -1,0 +1,23 @@
+.ref {
+    display: grid;
+    grid-template-columns: 3em minmax(0, 1fr);
+    gap: 6px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    font-size: 0.88rem;
+    word-break: break-word;
+}
+.ref .n {
+    font-family: var(--font-mono);
+    color: var(--accent);
+}
+.ref:target {
+    background: var(--accent-soft);
+}
+footer {
+    margin-top: 56px;
+    padding-top: 20px;
+    border-top: 1px solid var(--line);
+    color: var(--muted);
+    font-size: 0.85rem;
+}
