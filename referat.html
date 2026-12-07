@@ -142,7 +142,7 @@
                             Грешките в интегритета възникват, когато код или инфраструктура не са защитени срещу неоторизирана промяна [1]. 
                             OWASP обособява четири типични проявления:
                         </p>
-                        <div class="grid">
+                        <div class="grid grid-2x2">
                             <div class="card">
                                 <span class="tag">ЗАВИСИМОСТИ</span>
                                 <h4>Недоверени източници</h4>
@@ -236,12 +236,6 @@
                             че този идентификатор не бива да се използва за конкретни уязвимости [3]. Най-известна е CWE-502: десериализират 
                             се недоверени данни, без да е гарантирано, че обектите са валидни [2].
                         </p>
-                        <label for="cweFilter">Филтър по CWE</label>
-                        <input
-                            type="text"
-                            id="cweFilter"
-                            placeholder="напр. 502, cookie, integrity"
-                        />
                         <div class="tablewrap">
                             <table id="cweTable">
                                 <thead>
@@ -343,9 +337,6 @@
                                 </tbody>
                             </table>
                         </div>
-                        <p class="caption" id="cweEmpty" hidden>
-                            Няма съвпадение.
-                        </p>
                         <p class="caption">
                             Таблица 2. Слабости от CWE, съпоставени с A08:2021
                             [1]
@@ -453,44 +444,6 @@
                         <p>
                             Три случая показват различни точки по веригата за доставка. Филтрирайте по точка на атаката.
                         </p>
-                        <div
-                            class="chips"
-                            role="group"
-                            aria-label="Филтър по точка на атаката"
-                        >
-                            <button
-                                class="chip"
-                                type="button"
-                                data-f="all"
-                                aria-pressed="true"
-                            >
-                                Всички
-                            </button>
-                            <button
-                                class="chip"
-                                type="button"
-                                data-f="dep"
-                                aria-pressed="false"
-                            >
-                                Зависимост
-                            </button>
-                            <button
-                                class="chip"
-                                type="button"
-                                data-f="build"
-                                aria-pressed="false"
-                            >
-                                Среда за изграждане
-                            </button>
-                            <button
-                                class="chip"
-                                type="button"
-                                data-f="ci"
-                                aria-pressed="false"
-                            >
-                                Скрипт в CI
-                            </button>
-                        </div>
                         <div class="incidents">
                             <article class="inc" data-t="dep">
                                 <div class="when"><b>2026</b>04.08.2026</div>
@@ -621,16 +574,6 @@
                                 data-i="3"
                             >
                                 Код 4
-                            </button>
-                            <button
-                                class="tab"
-                                role="tab"
-                                id="t4"
-                                aria-controls="cp"
-                                aria-selected="false"
-                                data-i="4"
-                            >
-                                Код 5
                             </button>
                         </div>
                         <div
